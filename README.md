@@ -44,4 +44,4 @@ If another plugin such as TAB controls the tab list or nametags, turn off the ma
 
 `mvn package` creates `target/SimpleAFK-1.0.0.jar`. GitHub Actions also builds every push; the jar is under the run's artifacts.
 
-To publish a release, update the version in `pom.xml` and `CHANGELOG.md`, then push a matching tag such as `v1.0.1`.
+To publish a release, update the version in `pom.xml` and `CHANGELOG.md`, then publish a GitHub release with a matching tag such as `v1.0.1`. Actions builds the jar and attaches it.
