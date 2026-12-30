@@ -1,0 +1,21 @@
+# SimpleAFK
+# Colors: &a, &l ... and hex as &#ff0000
+# {prefix} = LuckPerms prefix, {name} = Minecraft username
+# A space is added after the prefix if it does not already end with one.
+
+# How an AFK player is shown.
+format: "{prefix}{name} &4&lAFK"
+
+# Where the format is shown.
+show-in-tab: true
+# Above the head. Skipped for players already in a scoreboard team.
+# Turn off if another plugin (e.g. TAB) controls nametags.
+show-above-head: true
+
+# Seconds without activity before a player is marked AFK. 0 = only /afk.
+auto-afk-seconds: 300
+
+# Chat messages sent to everyone. Leave empty ("") to disable.
+messages:
+  afk: "{prefix}{name} &4&lAFK"
+  back: "{prefix}{name} &7is no longer AFK"

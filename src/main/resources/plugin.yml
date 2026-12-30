@@ -1,0 +1,28 @@
+name: SimpleAFK
+version: '${project.version}'
+main: com.tyrianplugins.simpleafk.SimpleAFK
+api-version: '1.20'
+author: Tyrian Plugins
+description: Shows AFK players as <LuckPerms prefix> <name> AFK.
+depend: [LuckPerms]
+
+commands:
+  afk:
+    description: Toggle your AFK status.
+    usage: /afk
+    permission: simpleafk.use
+  simpleafk:
+    description: Reload the SimpleAFK config.
+    usage: /simpleafk reload
+    permission: simpleafk.reload
+
+permissions:
+  simpleafk.use:
+    description: Allows /afk.
+    default: true
+  simpleafk.reload:
+    description: Allows /simpleafk reload.
+    default: op
+  simpleafk.exempt:
+    description: Never marked AFK automatically.
+    default: false
