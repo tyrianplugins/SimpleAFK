@@ -8,6 +8,10 @@ A small AFK plugin for Paper. AFK players are shown as:
 
 The style appears in the tab list, above the player's head and in the chat announcement.
 
+## Download
+
+Get the jar from [Releases](https://github.com/tyrianplugins/SimpleAFK/releases/latest) and put it in your `plugins/` folder.
+
 ## Requirements
 
 - Paper (or a fork such as Purpur) 1.20.1 or newer
@@ -39,3 +43,5 @@ If another plugin such as TAB controls the tab list or nametags, turn off the ma
 ## Building
 
 `mvn package` creates `target/SimpleAFK-1.0.0.jar`. GitHub Actions also builds every push; the jar is under the run's artifacts.
+
+To publish a release, update the version in `pom.xml` and `CHANGELOG.md`, then push a matching tag such as `v1.0.1`.
