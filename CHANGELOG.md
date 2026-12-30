@@ -1,3 +1,8 @@
+## 1.0.1
+
+- Fixed the AFK tag not showing in the tab list and above the head on servers with the TAB plugin
+- No TAB config changes needed; the tag also comes back after `/tab reload`
+
 ## 1.0.0
 
 First release.

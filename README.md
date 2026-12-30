@@ -38,10 +38,10 @@ Players are also marked AFK after 5 minutes without activity. Moving, looking ar
 | `auto-afk-seconds` | `300` | Idle time before AFK, `0` turns it off |
 | `messages.afk` / `messages.back` | see file | Chat messages, `""` turns one off |
 
-If another plugin such as TAB controls the tab list or nametags, turn off the matching option. Players who are already in a scoreboard team keep their own nametag.
+The [TAB](https://github.com/NEZNAMY/TAB) plugin is supported without any extra setup. If a different plugin controls the tab list or nametags, turn off the matching option. Without TAB, players who are already in a scoreboard team keep their own nametag.
 
 ## Building
 
-`mvn package` creates `target/SimpleAFK-1.0.0.jar`. GitHub Actions also builds every push; the jar is under the run's artifacts.
+`mvn package` creates `target/SimpleAFK-<version>.jar`. GitHub Actions also builds every push; the jar is under the run's artifacts.
 
-To publish a release, update the version in `pom.xml` and `CHANGELOG.md`, then publish a GitHub release with a matching tag such as `v1.0.1`. Actions builds the jar and attaches it.
+To publish a release, update the version in `pom.xml` and `CHANGELOG.md`, then publish a GitHub release with a matching tag such as `v1.0.2`. Actions builds the jar and attaches it.

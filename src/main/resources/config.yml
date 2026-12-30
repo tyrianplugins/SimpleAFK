@@ -6,10 +6,9 @@
 # How an AFK player is shown.
 format: "{prefix}{name} &4&lAFK"
 
-# Where the format is shown.
+# Where the format is shown. Works with the TAB plugin, no TAB config needed.
 show-in-tab: true
-# Above the head. Skipped for players already in a scoreboard team.
-# Turn off if another plugin (e.g. TAB) controls nametags.
+# Above the head. Without TAB, skipped for players already in a scoreboard team.
 show-above-head: true
 
 # Seconds without activity before a player is marked AFK. 0 = only /afk.

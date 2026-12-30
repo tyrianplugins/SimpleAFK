@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.BooleanSupplier;
 
 public final class SimpleAFK extends JavaPlugin {
 
@@ -38,6 +39,7 @@ public final class SimpleAFK extends JavaPlugin {
     private final Map<UUID, Long> lastActivity = new ConcurrentHashMap<>();
 
     private LuckPerms luckPerms;
+    private boolean tabWarningShown;
 
     private record AfkState(Component previousTabName, long since) {
     }
@@ -50,7 +52,7 @@ public final class SimpleAFK extends JavaPlugin {
 
         getServer().getPluginManager().registerEvents(new ActivityListener(this), this);
         getServer().getOnlinePlayers().forEach(this::touch);
-        getServer().getScheduler().runTaskTimer(this, this::checkIdlePlayers, 20L, 20L);
+        getServer().getScheduler().runTaskTimer(this, this::tick, 20L, 20L);
     }
 
     @Override
@@ -139,6 +141,11 @@ public final class SimpleAFK extends JavaPlugin {
         }
     }
 
+    private void tick() {
+        syncTab();
+        checkIdlePlayers();
+    }
+
     private void checkIdlePlayers() {
         long seconds = getConfig().getLong("auto-afk-seconds", 300);
         if (seconds <= 0) {
@@ -168,16 +175,49 @@ public final class SimpleAFK extends JavaPlugin {
     // --- Display ---
 
     private void applyDisplay(Player player) {
-        String format = getConfig().getString("format", "{prefix}{name} &4&lAFK");
-        if (getConfig().getBoolean("show-in-tab", true)) {
+        String format = format();
+        boolean tabList = getConfig().getBoolean("show-in-tab", true);
+        boolean aboveHead = getConfig().getBoolean("show-above-head", true);
+        String before = before(format, player);
+        String after = after(format, player);
+
+        if (tabList && !withTab(() -> TabHook.showInTab(player, before, after))) {
             player.playerListName(render(format, player));
         }
-        if (getConfig().getBoolean("show-above-head", true)) {
-            showNametag(format, player);
+        if (aboveHead && !withTab(() -> TabHook.showAboveHead(player, before, after))) {
+            showNametag(player, before, after);
+        }
+    }
+
+    /** Re-sends the AFK format to TAB if it was lost, e.g. after /tab reload. */
+    private void syncTab() {
+        if (afk.isEmpty() || !getServer().getPluginManager().isPluginEnabled("TAB")) {
+            return;
+        }
+        String format = format();
+        boolean tabList = getConfig().getBoolean("show-in-tab", true);
+        boolean aboveHead = getConfig().getBoolean("show-above-head", true);
+        for (UUID id : afk.keySet()) {
+            Player player = getServer().getPlayer(id);
+            if (player == null) {
+                continue;
+            }
+            String before = before(format, player);
+            String after = after(format, player);
+            if (tabList) {
+                withTab(() -> TabHook.showInTab(player, before, after));
+            }
+            if (aboveHead) {
+                withTab(() -> TabHook.showAboveHead(player, before, after));
+            }
         }
     }
 
     private void removeDisplay(Player player, AfkState state) {
+        withTab(() -> {
+            TabHook.clear(player);
+            return true;
+        });
         player.playerListName(state.previousTabName());
         Team team = mainScoreboard().getTeam(teamName(player));
         if (team != null) {
@@ -185,16 +225,31 @@ public final class SimpleAFK extends JavaPlugin {
         }
     }
 
-    private void showNametag(String format, Player player) {
-        int split = format.indexOf(NAME);
+    /** Runs a TAB action. Returns false if TAB is missing or did not handle it. */
+    private boolean withTab(BooleanSupplier action) {
+        if (!getServer().getPluginManager().isPluginEnabled("TAB")) {
+            return false;
+        }
+        try {
+            return action.getAsBoolean();
+        } catch (IllegalStateException reloading) {
+            // TAB is reloading; syncTab() tries again within a second.
+            return true;
+        } catch (LinkageError unsupported) {
+            if (!tabWarningShown) {
+                tabWarningShown = true;
+                getLogger().warning("This TAB version is not supported, please update TAB: " + unsupported);
+            }
+            return false;
+        }
+    }
+
+    private void showNametag(Player player, String before, String after) {
         Scoreboard board = mainScoreboard();
         // Never pull a player out of a team that belongs to something else.
-        if (split < 0 || board.getEntryTeam(player.getName()) != null) {
+        if (board.getEntryTeam(player.getName()) != null) {
             return;
         }
-        String before = withPrefix(format.substring(0, split), player);
-        String after = withPrefix(format.substring(split + NAME.length()), player);
-
         Team team = board.registerNewTeam(teamName(player));
         team.prefix(LEGACY.deserialize(before));
         team.suffix(LEGACY.deserialize(after));
@@ -223,6 +278,22 @@ public final class SimpleAFK extends JavaPlugin {
     }
 
     // --- Text ---
+
+    private String format() {
+        return getConfig().getString("format", "{prefix}{name} &4&lAFK");
+    }
+
+    /** The part of the format in front of the name. */
+    private String before(String format, Player player) {
+        int split = format.indexOf(NAME);
+        return withPrefix(split < 0 ? format : format.substring(0, split), player);
+    }
+
+    /** The part of the format behind the name. */
+    private String after(String format, Player player) {
+        int split = format.indexOf(NAME);
+        return split < 0 ? "" : withPrefix(format.substring(split + NAME.length()), player);
+    }
 
     private void broadcast(String path, Player player) {
         String message = getConfig().getString(path, "");
