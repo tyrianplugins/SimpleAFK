@@ -1,0 +1,26 @@
+# {prefix} = LuckPerms prefix, {name} = játékosnév, {time} = AFK-ban töltött idő
+# {reason} = a lenti indok szöveg, vagy semmi, ha nincs indok megadva
+# Egy üzenet kikapcsolásához állítsd ""-ra.
+
+afk: "{prefix}{name} &4&lAFK{reason}"
+back: "{prefix}{name} &7már nincs AFK &8({time})"
+reason: " &8- &7{text}"
+
+# Az AFK játékos látja a gyorssáv felett.
+action-bar: "&4&lAFK &8- &7{time}"
+
+# Az látja, aki egy AFK játékost megemlít, üzenetet vagy tpa-t küld neki.
+notice: "{prefix}{name} &7jelenleg &4&lAFK &8({time}){reason}"
+
+kick: "&cKi lettél rúgva, mert túl sokáig voltál AFK."
+
+list-header: "&7AFK játékosok: &f{count}"
+list-entry: "&8- {prefix}{name} &8({time}){reason}"
+list-empty: "&7Senki sincs AFK."
+
+reloaded: "&aSimpleAFK újratöltve."
+players-only: "Az /afk parancsot csak játékosok használhatják."
+
+unit-hour: "ó"
+unit-minute: "p"
+unit-second: "mp"

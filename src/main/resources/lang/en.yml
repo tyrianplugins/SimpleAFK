@@ -1,0 +1,26 @@
+# {prefix} = LuckPerms prefix, {name} = username, {time} = time spent AFK
+# {reason} = the reason text below, or nothing if no reason was given
+# Set a message to "" to turn it off.
+
+afk: "{prefix}{name} &4&lAFK{reason}"
+back: "{prefix}{name} &7is no longer AFK &8({time})"
+reason: " &8- &7{text}"
+
+# Shown to the AFK player above the hotbar.
+action-bar: "&4&lAFK &8- &7{time}"
+
+# Shown to someone who mentions, messages or sends a tpa to an AFK player.
+notice: "{prefix}{name} &7is &4&lAFK &8({time}){reason}"
+
+kick: "&cYou were kicked for being AFK too long."
+
+list-header: "&7AFK players: &f{count}"
+list-entry: "&8- {prefix}{name} &8({time}){reason}"
+list-empty: "&7Nobody is AFK."
+
+reloaded: "&aSimpleAFK reloaded."
+players-only: "Only players can use /afk."
+
+unit-hour: "h"
+unit-minute: "m"
+unit-second: "s"

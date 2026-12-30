@@ -1,6 +1,7 @@
 package com.tyrianplugins.simpleafk;
 
 import io.papermc.paper.event.player.AsyncChatEvent;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.command.Command;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -13,9 +14,15 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 
+import java.util.Arrays;
 import java.util.Locale;
+import java.util.Set;
 
 final class ActivityListener implements Listener {
+
+    /** Commands whose first argument is the player being contacted. */
+    private static final Set<String> CONTACT_COMMANDS =
+            Set.of("msg", "tell", "w", "whisper", "m", "pm", "dm", "t", "tpa", "tpahere");
 
     private final SimpleAFK plugin;
 
@@ -54,20 +61,28 @@ final class ActivityListener implements Listener {
     @EventHandler(priority = EventPriority.MONITOR)
     public void onChat(AsyncChatEvent event) {
         Player player = event.getPlayer();
+        String text = PlainTextComponentSerializer.plainText().serialize(event.message());
+        Set<String> words = Set.copyOf(Arrays.asList(text.toLowerCase(Locale.ROOT).split("[^a-z0-9_]+")));
         plugin.getServer().getScheduler().runTask(plugin, () -> {
             if (player.isOnline()) {
                 plugin.active(player);
+                plugin.notifySender(player, words);
             }
         });
     }
 
     @EventHandler(priority = EventPriority.MONITOR)
     public void onCommand(PlayerCommandPreprocessEvent event) {
-        String label = event.getMessage().substring(1).split(" ", 2)[0].toLowerCase(Locale.ROOT);
+        String[] parts = event.getMessage().substring(1).toLowerCase(Locale.ROOT).split(" +", 3);
+        String label = parts[0];
         Command command = plugin.getServer().getCommandMap().getCommand(label);
         // /afk toggles by itself; ending AFK here first would turn it straight back on.
         if (command == null || !command.equals(plugin.getCommand("afk"))) {
             plugin.active(event.getPlayer());
+        }
+        if (!event.isCancelled() && parts.length > 1
+                && CONTACT_COMMANDS.contains(label.substring(label.indexOf(':') + 1))) {
+            plugin.notifySender(event.getPlayer(), Set.of(parts[1]));
         }
     }
 }

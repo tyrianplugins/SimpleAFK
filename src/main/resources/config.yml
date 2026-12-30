@@ -2,19 +2,31 @@
 # Colors: &a, &l ... and hex as &#ff0000
 # {prefix} = LuckPerms prefix, {name} = Minecraft username
 # A space is added after the prefix if it does not already end with one.
+# Chat messages are in the lang folder.
+
+# auto = each player's own Minecraft language (Hungarian or English), or force "en" / "hu".
+language: auto
 
 # How an AFK player is shown.
 format: "{prefix}{name} &4&lAFK"
 
-# Where the format is shown. Works with the TAB plugin, no TAB config needed.
+# Show the format in the tab list. Works with the TAB plugin, no TAB config needed.
 show-in-tab: true
-# Above the head. Without TAB, skipped for players already in a scoreboard team.
+
+# Show the format above the head. Without TAB, skipped for players already in a scoreboard team.
 show-above-head: true
 
 # Seconds without activity before a player is marked AFK. 0 = only /afk.
 auto-afk-seconds: 300
 
-# Chat messages sent to everyone. Leave empty ("") to disable.
-messages:
-  afk: "{prefix}{name} &4&lAFK"
-  back: "{prefix}{name} &7is no longer AFK"
+# Kick players who have been AFK for this many seconds. 0 = never.
+kick-after-seconds: 0
+
+# AFK players don't have to sleep for the night to be skipped.
+ignore-for-sleeping: true
+
+# Show AFK players their status and AFK time above the hotbar.
+action-bar: true
+
+# Tell players when they mention, message or send a tpa to someone who is AFK.
+notify-sender: true

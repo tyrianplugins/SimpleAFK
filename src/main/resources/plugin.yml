@@ -5,15 +5,19 @@ api-version: '1.20'
 author: Tyrian Plugins
 description: Shows AFK players as <LuckPerms prefix> <name> AFK.
 depend: [LuckPerms]
-softdepend: [TAB]
+softdepend: [TAB, PlaceholderAPI]
 
 commands:
   afk:
-    description: Toggle your AFK status.
-    usage: /afk
+    description: Toggle your AFK status, with an optional reason.
+    usage: /afk [reason]
     permission: simpleafk.use
+  afklist:
+    description: List AFK players.
+    usage: /afklist
+    permission: simpleafk.list
   simpleafk:
-    description: Reload the SimpleAFK config.
+    description: Reload the SimpleAFK config and messages.
     usage: /simpleafk reload
     permission: simpleafk.reload
 
@@ -21,9 +25,18 @@ permissions:
   simpleafk.use:
     description: Allows /afk.
     default: true
+  simpleafk.reason:
+    description: Allows giving a reason with /afk.
+    default: true
+  simpleafk.list:
+    description: Allows /afklist.
+    default: true
   simpleafk.reload:
     description: Allows /simpleafk reload.
     default: op
   simpleafk.exempt:
     description: Never marked AFK automatically.
     default: false
+  simpleafk.kick-exempt:
+    description: Never kicked for being AFK.
+    default: op
